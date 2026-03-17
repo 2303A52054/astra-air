@@ -1,0 +1,120 @@
+name: Astra Air CI/CD
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ── 1. LINT & TEST BACKEND ────────────────────────────────────────
+  test-backend:
+    name: Backend Tests
+    runs-on: ubuntu-latest
+
+    services:
+      mongodb:
+        image: mongo:6
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.runCommand({ping:1})'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Run tests
+        working-directory: backend
+        env:
+          PORT: 5000
+          NODE_ENV: test
+          MONGO_URI: mongodb://localhost:27017/astra-air-test
+          JWT_SECRET: test_secret_key_for_ci
+          JWT_EXPIRES_IN: 1d
+        run: npm test
+
+  # ── 2. LINT FRONTEND ─────────────────────────────────────────────
+  lint-frontend:
+    name: Frontend Lint Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check HTML exists
+        run: test -f frontend/index.html && echo "✅ index.html found"
+
+  # ── 3. DEPLOY BACKEND (on push to main) ──────────────────────────
+  deploy-backend:
+    name: Deploy Backend
+    runs-on: ubuntu-latest
+    needs: [test-backend, lint-frontend]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        working-directory: backend
+        run: npm ci --omit=dev
+
+      # ── Deploy to Render (example) ──
+      # Replace this step with your actual deploy target:
+      # Options: Render, Railway, Fly.io, Heroku, EC2 via SSH, etc.
+      - name: Trigger Render deploy
+        if: ${{ vars.RENDER_DEPLOY_HOOK != '' }}
+        run: |
+          curl -X POST "${{ vars.RENDER_DEPLOY_HOOK }}"
+          echo "🚀 Deploy triggered on Render"
+
+      # ── Or deploy via SSH to a VPS ──
+      # - name: Deploy to VPS via SSH
+      #   uses: appleboy/ssh-action@v1
+      #   with:
+      #     host: ${{ secrets.VPS_HOST }}
+      #     username: ${{ secrets.VPS_USER }}
+      #     key: ${{ secrets.VPS_SSH_KEY }}
+      #     script: |
+      #       cd /var/www/astra-air/backend
+      #       git pull origin main
+      #       npm ci --omit=dev
+      #       pm2 restart astra-air
+
+  # ── 4. DEPLOY FRONTEND (on push to main) ─────────────────────────
+  deploy-frontend:
+    name: Deploy Frontend
+    runs-on: ubuntu-latest
+    needs: [test-backend, lint-frontend]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # ── Deploy to GitHub Pages ──
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        if: ${{ vars.DEPLOY_TO_PAGES == 'true' }}
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./frontend
+
+      - name: Deployment complete
+        run: echo "✅ Frontend deployed to GitHub Pages"

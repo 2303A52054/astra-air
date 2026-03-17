@@ -1,0 +1,14 @@
+{
+  "name": "astra-air",
+  "version": "1.0.0",
+  "description": "Astra Air Airlines Management System - Fullstack",
+  "scripts": {
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "server": "cd backend && npm run dev",
+    "client": "cd frontend && npx serve . -p 3000",
+    "install:all": "npm install && cd backend && npm install"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0"
+  }
+}
