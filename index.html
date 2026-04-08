@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Astra Air — Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f4f0;--bg2:#eeece7;--bg3:#e6e3db;
+  --card:#faf9f6;--white:#ffffff;
+  --border:#d8d4cb;--border2:#c8c3b8;
+  --text:#1c1a16;--text2:#5a5650;--text3:#8a8680;
+  --accent:#2c2a26;--accent2:#4a4640;
+  --gold:#9a7a3a;--gold2:#b89050;--gold-light:#f0e8d0;
+  --green:#2a5a3a;--green-light:#e0ede4;
+  --red:#7a2a2a;--red-light:#f0e0e0;
+  --r:10px;--r2:6px;
+}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+h1,h2,h3,.display{font-family:'Cormorant Garamond',serif}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fade-up{animation:fadeUp .45s cubic-bezier(.22,.68,0,1.2) both}
+.fade-in{animation:fadeIn .3s ease both}
+
+/* AUTH */
+.auth-wrap{min-height:100vh;display:grid;grid-template-columns:1fr 480px}
+.auth-left{background:var(--accent);display:flex;flex-direction:column;justify-content:space-between;padding:3.5rem;position:relative;overflow:hidden}
+.auth-left-bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 80% 20%,rgba(154,122,58,.18) 0%,transparent 60%),radial-gradient(ellipse 50% 60% at 10% 80%,rgba(154,122,58,.1) 0%,transparent 55%)}
+.auth-left-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:48px 48px}
+.auth-brand{position:relative;z-index:1}
+.auth-brand-name{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:#fff;letter-spacing:.04em}
+.auth-brand-name span{color:var(--gold2)}
+.auth-brand-sub{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-top:.3rem}
+.auth-left-bottom{position:relative;z-index:1}
+.auth-left-quote{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:400;color:rgba(255,255,255,.7);line-height:1.4;max-width:340px}
+.auth-left-quote em{color:var(--gold2);font-style:italic}
+.auth-left-meta{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.25);margin-top:1.5rem}
+.auth-right{background:var(--white);display:flex;flex-direction:column;justify-content:center;padding:3rem 3.5rem;position:relative}
+.auth-right::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold2),transparent)}
+.auth-form-wrap{max-width:360px;width:100%}
+.auth-title{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:600;color:var(--text);margin-bottom:.3rem}
+.auth-sub{color:var(--text3);font-size:.88rem;margin-bottom:2rem;font-weight:300}
+.field{margin-bottom:1.1rem}
+.field label{display:block;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:.45rem}
+.field input{width:100%;padding:.72rem 1rem;border:1.5px solid var(--border);border-radius:var(--r2);font-size:.9rem;font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);transition:border .2s,background .2s;outline:none}
+.field input:focus{border-color:var(--accent2);background:var(--white)}
+.field input::placeholder{color:var(--text3)}
+.btn-primary{width:100%;padding:.8rem;background:var(--accent);color:#fff;border:none;border-radius:var(--r2);font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;letter-spacing:.06em;text-transform:uppercase;transition:background .2s,transform .1s;display:flex;align-items:center;justify-content:center;gap:.5rem}
+.btn-primary:hover{background:var(--accent2)}
+.btn-primary:active{transform:scale(.98)}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed}
+.auth-switch{margin-top:1.4rem;text-align:center;font-size:.85rem;color:var(--text3)}
+.auth-switch a{color:var(--gold);cursor:pointer;font-weight:600}
+.auth-switch a:hover{color:var(--gold2)}
+.err{background:var(--red-light);border:1px solid rgba(122,42,42,.2);border-radius:var(--r2);padding:.6rem 1rem;color:var(--red);font-size:.83rem;margin-bottom:1rem}
+.saved-accounts{margin-bottom:1.5rem}
+.saved-label{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:.6rem}
+.saved-pills{display:flex;flex-wrap:wrap;gap:.5rem}
+.saved-pill{display:flex;align-items:center;gap:.5rem;background:var(--bg);border:1.5px solid var(--border);border-radius:30px;padding:.35rem .8rem .35rem .5rem;cursor:pointer;transition:border .15s,background .15s;font-size:.82rem}
+.saved-pill:hover{border-color:var(--accent2);background:var(--bg2)}
+.saved-pill-av{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;font-family:'Cormorant Garamond',serif;flex-shrink:0}
+.saved-pill-name{color:var(--text2);font-weight:500}
+
+/* NAV */
+.nav{background:var(--white);height:60px;display:flex;align-items:center;padding:0 2rem;gap:1rem;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:1.4rem;color:var(--text);letter-spacing:.02em}
+.nav-logo span{color:var(--gold)}
+.nav-spacer{flex:1}
+.nav-user{color:var(--text2);font-size:.85rem;display:flex;align-items:center;gap:.6rem}
+.nav-av{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.75rem;font-family:'Cormorant Garamond',serif}
+.btn-out{background:transparent;border:1.5px solid var(--border2);color:var(--text2);padding:.35rem .9rem;border-radius:var(--r2);cursor:pointer;font-size:.78rem;font-family:'Outfit',sans-serif;font-weight:500;letter-spacing:.04em;transition:all .2s}
+.btn-out:hover{border-color:var(--accent);color:var(--accent)}
+
+/* TABS */
+.tab-bar{background:var(--white);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;gap:0}
+.tab{padding:.85rem 1.3rem;font-size:.83rem;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;color:var(--text3);transition:all .2s;letter-spacing:.04em;text-transform:uppercase;font-family:'Outfit',sans-serif}
+.tab.active{color:var(--text);border-bottom-color:var(--gold)}
+.tab:hover:not(.active){color:var(--text2)}
+
+/* MAIN */
+.main{padding:2rem;max-width:1080px;width:100%;margin:0 auto}
+
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem}
+.stat-card{background:var(--white);border-radius:var(--r);padding:1.3rem 1.5rem;border:1px solid var(--border);position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--gold);border-radius:3px 0 0 3px}
+.stat-lbl{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:.4rem}
+.stat-val{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:var(--text);line-height:1}
+.stat-sub{font-size:.76rem;color:var(--text3);margin-top:.3rem}
+
+/* SECTION TITLE */
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:600;color:var(--text);margin-bottom:1rem;display:flex;align-items:baseline;gap:.7rem}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* TABLE */
+.tbl-wrap{background:var(--white);border-radius:var(--r);border:1px solid var(--border);overflow:hidden;margin-bottom:2rem}
+table{width:100%;border-collapse:collapse}
+thead th{background:var(--bg2);color:var(--text2);font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;padding:.8rem 1rem;text-align:left;border-bottom:1px solid var(--border)}
+tbody td{padding:.9rem 1rem;font-size:.88rem;border-bottom:1px solid var(--bg2);color:var(--text)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--bg)}
+.badge{display:inline-block;padding:.2rem .65rem;border-radius:30px;font-size:.7rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.badge-d{background:var(--bg2);color:var(--text2)}
+.badge-i{background:var(--gold-light);color:var(--gold)}
+.badge-confirmed{background:var(--green-light);color:var(--green)}
+.badge-cancelled{background:var(--red-light);color:var(--red)}
+
+/* RESERVE */
+.res-card{background:var(--white);border-radius:var(--r);border:1px solid var(--border);padding:2rem;max-width:580px}
+.res-title{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:600;margin-bottom:1.5rem}
+.sel{width:100%;padding:.72rem 1rem;border:1.5px solid var(--border);border-radius:var(--r2);font-size:.9rem;font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);outline:none;cursor:pointer;transition:border .2s}
+.sel:focus{border-color:var(--accent2)}
+.ticket{background:var(--accent);border-radius:var(--r);padding:1.6rem;color:#fff;margin-top:1.5rem;position:relative;overflow:hidden}
+.ticket::before{content:'';position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.04)}
+.ticket::after{content:'';position:absolute;left:-20px;bottom:-30px;width:100px;height:100px;border-radius:50%;background:rgba(154,122,58,.12)}
+.ticket-head{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:1rem;position:relative;z-index:1}
+.ticket-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;position:relative;z-index:1}
+.t-lbl{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:.2rem}
+.t-val{font-size:.92rem;font-weight:500;color:#fff}
+.ticket-divider{border:none;border-top:1px dashed rgba(255,255,255,.15);margin:1rem 0;position:relative;z-index:1}
+.ticket-price{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:700;color:var(--gold2);position:relative;z-index:1}
+.btn-confirm{width:100%;padding:.82rem;margin-top:1.2rem;background:var(--gold);color:var(--white);border:none;border-radius:var(--r2);font-family:'Outfit',sans-serif;font-weight:600;font-size:.9rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:center;gap:.5rem}
+.btn-confirm:hover{background:var(--gold2)}
+.btn-confirm:disabled{opacity:.6;cursor:not-allowed}
+.success-box{background:var(--green-light);border:1px solid rgba(42,90,58,.2);border-radius:var(--r2);padding:.9rem 1.2rem;color:var(--green);font-size:.88rem;font-weight:500;margin-bottom:1rem;display:flex;align-items:center;gap:.6rem}
+
+/* BOOKINGS */
+.bk-card{background:var(--white);border-radius:var(--r);border:1px solid var(--border);padding:1.2rem 1.5rem;margin-bottom:.8rem;display:flex;align-items:center;gap:1.5rem;transition:border .2s}
+.bk-card:hover{border-color:var(--border2)}
+.bk-num{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:700;color:var(--gold);min-width:56px}
+.bk-route{font-weight:500;color:var(--text);font-size:.92rem}
+.bk-meta{font-size:.78rem;color:var(--text3);margin-top:.15rem}
+.bk-right{margin-left:auto;text-align:right}
+.bk-price{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:700;color:var(--text)}
+.btn-cancel{background:transparent;border:1px solid var(--border2);color:var(--text3);padding:.3rem .8rem;border-radius:var(--r2);cursor:pointer;font-size:.75rem;font-family:'Outfit',sans-serif;margin-top:.4rem;transition:all .2s}
+.btn-cancel:hover{border-color:var(--red);color:var(--red)}
+.empty-state{color:var(--text3);font-size:.9rem;padding:3rem 0;text-align:center}
+.empty-icon{font-size:2rem;margin-bottom:.8rem;display:block;opacity:.4}
+
+/* SPINNER */
+.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+.spinner-dark{border-color:rgba(0,0,0,.15);border-top-color:var(--accent)}
+.loading-wrap{padding:4rem 0;text-align:center;color:var(--text3);font-size:.9rem}
+.loading-wrap .spinner{width:28px;height:28px;border-color:var(--border);border-top-color:var(--gold);margin:0 auto 1rem}
+
+/* API status banner */
+.api-banner{background:#fff8e8;border:1px solid #e8d090;border-radius:var(--r2);padding:.7rem 1rem;font-size:.82rem;color:#7a6020;margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem}
+
+@media(max-width:860px){.auth-wrap{grid-template-columns:1fr}.auth-left{display:none}.auth-right{padding:2.5rem 2rem}.stat-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:500px){.stat-grid{grid-template-columns:1fr}.main{padding:1.2rem}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ── API CLIENT ─────────────────────────────────────────────────────
+const BASE = 'http://localhost:5000/api';
+function getToken(){return localStorage.getItem('astra_token')}
+function setToken(t){localStorage.setItem('astra_token',t)}
+function clearToken(){localStorage.removeItem('astra_token')}
+
+async function apiReq(method,path,body){
+  const headers={'Content-Type':'application/json'};
+  const token=getToken();
+  if(token) headers['Authorization']=`Bearer ${token}`;
+  const res=await fetch(BASE+path,{method,headers,body:body?JSON.stringify(body):undefined});
+  const data=await res.json();
+  if(!res.ok) throw new Error(data.message||'Request failed');
+  return data;
+}
+
+// ── LOCAL FALLBACK STORE (when backend is offline) ─────────────────
+function loadLocalUsers(){try{return JSON.parse(localStorage.getItem('astra_local_users')||'[]')}catch{return[]}}
+function saveLocalUsers(u){localStorage.setItem('astra_local_users',JSON.stringify(u))}
+function loadLocalBookings(email){try{return JSON.parse(localStorage.getItem('astra_bk_'+email)||'[]')}catch{return[]}}
+function saveLocalBookings(email,bks){localStorage.setItem('astra_bk_'+email,JSON.stringify(bks))}
+
+const LOCAL_FLIGHTS=[
+  {_id:'f01',flightNumber:1001,name:'Flight 01',origin:'Hyderabad',destination:'Chennai',type:'domestic',price:1500,date:'01 Aug',time:'10:00'},
+  {_id:'f02',flightNumber:1002,name:'Flight 02',origin:'Hyderabad',destination:'Goa',type:'domestic',price:2500,date:'02 Aug',time:'15:00'},
+  {_id:'f03',flightNumber:1003,name:'Flight 03',origin:'Hyderabad',destination:'Delhi',type:'domestic',price:7000,date:'03 Aug',time:'14:00'},
+  {_id:'f04',flightNumber:1004,name:'Flight 04',origin:'Hyderabad',destination:'Mumbai',type:'domestic',price:5500,date:'04 Aug',time:'19:00'},
+  {_id:'f05',flightNumber:1005,name:'Flight 05',origin:'Hyderabad',destination:'Kerala',type:'domestic',price:3500,date:'05 Aug',time:'11:00'},
+  {_id:'f06',flightNumber:1006,name:'Flight 06',origin:'Hyderabad',destination:'USA',type:'international',price:90000,date:'06 Aug',time:'09:00'},
+  {_id:'f07',flightNumber:1007,name:'Flight 07',origin:'Hyderabad',destination:'Bangkok',type:'international',price:50000,date:'04 Aug',time:'15:30'},
+  {_id:'f08',flightNumber:1008,name:'Flight 08',origin:'Hyderabad',destination:'Singapore',type:'international',price:60000,date:'08 Aug',time:'16:40'},
+  {_id:'f09',flightNumber:1009,name:'Flight 09',origin:'Hyderabad',destination:'Germany',type:'international',price:80000,date:'04 Aug',time:'19:55'},
+  {_id:'f10',flightNumber:1010,name:'Flight 10',origin:'Hyderabad',destination:'Sri Lanka',type:'international',price:15000,date:'02 Aug',time:'15:15'},
+];
+
+(function(){
+  let u=loadLocalUsers();
+  if(!u.find(x=>x.email==='admin')){u.push({name:'Admin User',email:'admin',password:'ahas'});saveLocalUsers(u);}
+})();
+
+// ── STATE ──────────────────────────────────────────────────────────
+let state={
+  screen:'login',user:null,token:getToken(),
+  tab:'overview',flights:[],bookings:[],
+  loginErr:'',signupErr:'',loginEmail:'',loginPass:'',
+  signupName:'',signupEmail:'',signupPass:'',signupPass2:'',
+  resFlightId:'',resName:'',resConfirmed:false,resBookingRef:'',
+  loading:false,apiOnline:false
+};
+
+// ── HELPERS ────────────────────────────────────────────────────────
+function fmt(n){return '₹'+Number(n).toLocaleString('en-IN')}
+function initials(name){return(name||'?').trim().split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2)}
+function dest(f){return `${f.origin||'Hyderabad'} → ${f.destination}`}
+
+// ── INIT ───────────────────────────────────────────────────────────
+async function init(){
+  // Check API health
+  try{
+    await fetch(BASE+'/health');
+    state.apiOnline=true;
+  }catch{state.apiOnline=false;}
+
+  if(state.token){
+    try{
+      const user=await apiReq('GET','/auth/me');
+      state.user=user;state.screen='dashboard';
+      await loadDashboardData();
+    }catch{
+      clearToken();state.token=null;
+    }
+  }
+  render();
+}
+
+async function loadDashboardData(){
+  try{
+    const [flights,bookings]=await Promise.all([
+      apiReq('GET','/flights'),
+      apiReq('GET','/bookings'),
+    ]);
+    state.flights=flights;
+    state.bookings=bookings;
+    if(!state.resFlightId && flights.length) state.resFlightId=flights[0]._id;
+  }catch{
+    // Fall back to local data
+    state.flights=LOCAL_FLIGHTS;
+    state.bookings=loadLocalBookings(state.user?.email||'');
+    if(!state.resFlightId) state.resFlightId=LOCAL_FLIGHTS[0]._id;
+  }
+}
+
+// ── RENDER ─────────────────────────────────────────────────────────
+function render(){
+  document.getElementById('app').innerHTML=
+    state.screen==='login'?renderLogin():
+    state.screen==='signup'?renderSignup():
+    renderDashboard();
+  attachEvents();
+}
+
+// ── AUTH SCREENS ───────────────────────────────────────────────────
+function renderLogin(){
+  const users=loadLocalUsers();
+  const pillsHtml=users.length?`
+    <div class="saved-accounts fade-up" style="animation-delay:.1s">
+      <div class="saved-label">Saved accounts</div>
+      <div class="saved-pills">
+        ${users.map(u=>`<div class="saved-pill" data-email="${u.email}" data-pass="${u.password}">
+          <div class="saved-pill-av">${initials(u.name)}</div>
+          <span class="saved-pill-name">${u.name}</span>
+        </div>`).join('')}
+      </div>
+    </div>`:'';
+
+  return`<div class="auth-wrap">
+    <div class="auth-left">
+      <div class="auth-left-bg"></div><div class="auth-left-grid"></div>
+      <div class="auth-brand fade-in">
+        <div class="auth-brand-name">Astra<span>Air</span></div>
+        <div class="auth-brand-sub">Management System</div>
+      </div>
+      <div class="auth-left-bottom fade-in" style="animation-delay:.2s">
+        <div class="auth-left-quote">Elevate every journey with <em>precision</em> and grace.</div>
+        <div class="auth-left-meta">10 Routes &nbsp;·&nbsp; Domestic &amp; International</div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-form-wrap fade-up">
+        <div class="auth-title">Sign in</div>
+        <div class="auth-sub">Welcome back — access your flight dashboard</div>
+        ${!state.apiOnline?`<div class="api-banner">⚡ Running in offline mode — data stored locally</div>`:''}
+        ${state.loginErr?`<div class="err">${state.loginErr}</div>`:''}
+        ${pillsHtml}
+        <div class="field"><label>Username</label><input id="li-email" value="${state.loginEmail}" placeholder="e.g. admin" autocomplete="username"></div>
+        <div class="field"><label>Password</label><input id="li-pass" type="password" value="${state.loginPass}" placeholder="••••••" autocomplete="current-password"></div>
+        <button class="btn-primary" id="btn-login" ${state.loading?'disabled':''}>
+          ${state.loading?'<span class="spinner"></span>':'Sign In'}
+        </button>
+        <div class="auth-switch">New here? <a id="go-signup">Create an account</a></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderSignup(){
+  return`<div class="auth-wrap">
+    <div class="auth-left">
+      <div class="auth-left-bg"></div><div class="auth-left-grid"></div>
+      <div class="auth-brand fade-in">
+        <div class="auth-brand-name">Astra<span>Air</span></div>
+        <div class="auth-brand-sub">Management System</div>
+      </div>
+      <div class="auth-left-bottom fade-in" style="animation-delay:.2s">
+        <div class="auth-left-quote">Your account, <em>remembered</em> — every time you return.</div>
+        <div class="auth-left-meta">Credentials saved · JWT secured</div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-form-wrap fade-up">
+        <div class="auth-title">Create account</div>
+        <div class="auth-sub">Your credentials will be saved for future logins</div>
+        ${!state.apiOnline?`<div class="api-banner">⚡ Running in offline mode — data stored locally</div>`:''}
+        ${state.signupErr?`<div class="err">${state.signupErr}</div>`:''}
+        <div class="field"><label>Full Name</label><input id="su-name" value="${state.signupName}" placeholder="Jane Doe" autocomplete="name"></div>
+        <div class="field"><label>Username / Email</label><input id="su-email" value="${state.signupEmail}" placeholder="jane@email.com" autocomplete="username"></div>
+        <div class="field"><label>Password</label><input id="su-pass" type="password" value="${state.signupPass}" placeholder="••••••" autocomplete="new-password"></div>
+        <div class="field"><label>Confirm Password</label><input id="su-pass2" type="password" value="${state.signupPass2}" placeholder="••••••" autocomplete="new-password"></div>
+        <button class="btn-primary" id="btn-signup" ${state.loading?'disabled':''}>
+          ${state.loading?'<span class="spinner"></span>':'Create Account'}
+        </button>
+        <div class="auth-switch">Already have an account? <a id="go-login">Sign in</a></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── DASHBOARD ──────────────────────────────────────────────────────
+function renderDashboard(){
+  const u=state.user;
+  const bkCount=state.bookings.filter(b=>b.status!=='cancelled').length;
+  return`<div style="min-height:100vh;display:flex;flex-direction:column">
+    <div class="nav">
+      <div class="nav-logo">Astra<span>Air</span></div>
+      <div class="nav-spacer"></div>
+      <div class="nav-user">
+        <div class="nav-av">${initials(u.name)}</div>
+        <span>${u.name}</span>
+      </div>
+      <button class="btn-out" id="btn-logout">Sign out</button>
+    </div>
+    <div class="tab-bar">
+      <div class="tab ${state.tab==='overview'?'active':''}" data-tab="overview">Overview</div>
+      <div class="tab ${state.tab==='flights'?'active':''}" data-tab="flights">All Flights</div>
+      <div class="tab ${state.tab==='reserve'?'active':''}" data-tab="reserve">Book a Flight</div>
+      <div class="tab ${state.tab==='bookings'?'active':''}" data-tab="bookings">My Bookings${bkCount?` (${bkCount})`:''}</div>
+    </div>
+    <div class="main fade-up">
+      ${state.tab==='overview'?renderOverview():''}
+      ${state.tab==='flights'?renderFlights():''}
+      ${state.tab==='reserve'?renderReserve():''}
+      ${state.tab==='bookings'?renderBookings():''}
+    </div>
+  </div>`;
+}
+
+function renderOverview(){
+  const dom=state.flights.filter(f=>f.type==='domestic').length;
+  const intl=state.flights.filter(f=>f.type==='international').length;
+  const active=state.bookings.filter(b=>b.status!=='cancelled');
+  const total=active.reduce((s,b)=>s+b.fare,0);
+  return`
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-lbl">Total Routes</div><div class="stat-val">${state.flights.length}</div><div class="stat-sub">Operating flights</div></div>
+      <div class="stat-card"><div class="stat-lbl">Domestic</div><div class="stat-val">${dom}</div><div class="stat-sub">India routes</div></div>
+      <div class="stat-card"><div class="stat-lbl">International</div><div class="stat-val">${intl}</div><div class="stat-sub">Worldwide routes</div></div>
+      <div class="stat-card"><div class="stat-lbl">My Bookings</div><div class="stat-val">${active.length}</div><div class="stat-sub">Total: ${fmt(total)}</div></div>
+    </div>
+    <div class="sec-title">Recent Flights</div>
+    <div class="tbl-wrap">${flightTable(state.flights.slice(0,5))}</div>`;
+}
+
+function renderFlights(){
+  return`<div class="sec-title">All Available Flights</div>
+  <div class="tbl-wrap">${flightTable(state.flights,true)}</div>`;
+}
+
+function flightTable(list,full=false){
+  if(!list.length) return`<div style="padding:2rem;color:var(--text3);text-align:center">No flights available</div>`;
+  return`<table>
+    <thead><tr>
+      <th>No.</th>${full?'<th>Name</th>':''}
+      <th>Route</th><th>Date</th><th>Time</th><th>Fare</th><th>Type</th>
+    </tr></thead>
+    <tbody>${list.map(f=>`<tr>
+      <td><strong>${f.flightNumber}</strong></td>${full?`<td>${f.name}</td>`:''}
+      <td>${dest(f)}</td><td>${f.date}</td><td>${f.time}</td>
+      <td>${fmt(f.price)}</td>
+      <td><span class="badge badge-${f.type==='domestic'?'d':'i'}">${f.type==='domestic'?'Domestic':'Intl'}</span></td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+function renderReserve(){
+  const sel=state.flights.find(f=>f._id===state.resFlightId)||state.flights[0];
+  if(!sel) return`<div class="loading-wrap"><div class="spinner spinner-dark"></div>Loading flights…</div>`;
+  return`<div class="res-card">
+    <div class="res-title">Book a Flight</div>
+    ${state.resConfirmed?`<div class="success-box">✓ Booking confirmed! Ref: <strong>${state.resBookingRef}</strong></div>`:''}
+    <div class="field"><label>Passenger Name</label><input id="res-name" value="${state.resName}" placeholder="Full name as on ID"></div>
+    <div class="field"><label>Select Flight</label>
+      <select class="sel" id="res-flight">
+        ${state.flights.map(f=>`<option value="${f._id}"${f._id===state.resFlightId?' selected':''}>${f.flightNumber} — ${dest(f)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="ticket">
+      <div class="ticket-head">Ticket Preview</div>
+      <div class="ticket-grid">
+        <div><div class="t-lbl">Passenger</div><div class="t-val">${state.resName||'—'}</div></div>
+        <div><div class="t-lbl">Flight</div><div class="t-val">${sel.flightNumber} · ${sel.name}</div></div>
+        <div><div class="t-lbl">Route</div><div class="t-val">${dest(sel)}</div></div>
+        <div><div class="t-lbl">Date &amp; Time</div><div class="t-val">${sel.date} · ${sel.time}</div></div>
+      </div>
+      <hr class="ticket-divider">
+      <div class="t-lbl">Total Fare</div>
+      <div class="ticket-price">${fmt(sel.price)}</div>
+    </div>
+    <button class="btn-confirm" id="btn-confirm-booking" ${state.loading?'disabled':''}>
+      ${state.loading?'<span class="spinner"></span>':'Confirm Booking'}
+    </button>
+  </div>`;
+}
+
+function renderBookings(){
+  const active=state.bookings.filter(b=>b.status!=='cancelled');
+  const cancelled=state.bookings.filter(b=>b.status==='cancelled');
+  if(!state.bookings.length) return`<div class="empty-state"><span class="empty-icon">🛫</span>No bookings yet.<br>Head to <strong>Book a Flight</strong> to get started.</div>`;
+  const total=active.reduce((s,b)=>s+b.fare,0);
+  const renderCard=(b)=>{
+    const f=b.flight||{};
+    const route=f.destination?`${f.origin||'Hyderabad'} → ${f.destination}`:(b.dest||'—');
+    return`<div class="bk-card">
+      <div class="bk-num">${f.flightNumber||b.flightNum||'—'}</div>
+      <div>
+        <div class="bk-route">${route}</div>
+        <div class="bk-meta">${f.date||b.date||''} · ${f.time||b.time||''} · ${b.passengerName||b.name||''}</div>
+        ${b.bookingRef?`<div class="bk-meta" style="margin-top:.2rem">Ref: ${b.bookingRef}</div>`:''}
+      </div>
+      <div class="bk-right">
+        <div class="bk-price">${fmt(b.fare)}</div>
+        <div style="margin-top:.3rem"><span class="badge badge-${b.status==='confirmed'?'confirmed':'cancelled'}">${b.status}</span></div>
+        ${b.status==='confirmed'?`<button class="btn-cancel" data-id="${b._id||b.localId}">Cancel</button>`:''}
+      </div>
+    </div>`;
+  };
+  return`
+    <div class="sec-title">Active Bookings</div>
+    ${active.length?active.map(renderCard).join(''):`<div class="empty-state" style="padding:1.5rem 0">No active bookings.</div>`}
+    ${cancelled.length?`<div class="sec-title" style="margin-top:1.5rem">Cancelled</div>${cancelled.map(renderCard).join('')}`:''}
+    <div style="text-align:right;color:var(--text3);font-size:.85rem;margin-top:.5rem">Total spent: <strong style="color:var(--text)">${fmt(total)}</strong></div>`;
+}
+
+// ── EVENTS ─────────────────────────────────────────────────────────
+function attachEvents(){
+  function q(id,ev,fn){const el=document.getElementById(id);if(el)el.addEventListener(ev,fn)}
+  function val(id){const el=document.getElementById(id);return el?el.value.trim():''}
+
+  // Saved pills — one-click login
+  document.querySelectorAll('.saved-pill').forEach(pill=>{
+    pill.addEventListener('click',async()=>{
+      const email=pill.dataset.email, pass=pill.dataset.pass;
+      await doLogin(email,pass);
+    });
+  });
+
+  // Login
+  q('btn-login','click',async()=>{
+    await doLogin(val('li-email'),val('li-pass'));
+  });
+  q('go-signup','click',()=>{state.screen='signup';state.loginErr='';render()});
+  q('go-login','click',()=>{state.screen='login';state.signupErr='';render()});
+
+  // Sign up
+  q('btn-signup','click',async()=>{
+    const n=val('su-name'),e=val('su-email'),p=val('su-pass'),p2=val('su-pass2');
+    state.signupName=n;state.signupEmail=e;state.signupPass=p;state.signupPass2=p2;
+    if(!n||!e||!p){state.signupErr='Please fill all fields.';render();return}
+    if(p!==p2){state.signupErr='Passwords do not match.';render();return}
+
+    state.loading=true;render();
+    try{
+      if(state.apiOnline){
+        const data=await apiReq('POST','/auth/register',{name:n,email:e,password:p});
+        setToken(data.token);state.user=data.user;
+      } else {
+        const users=loadLocalUsers();
+        if(users.find(u=>u.email===e)){state.signupErr='Account already exists.';state.loading=false;render();return}
+        const nu={name:n,email:e,password:p};
+        users.push(nu);saveLocalUsers(users);
+        state.user=nu;
+      }
+      state.screen='dashboard';state.signupErr='';state.signupName='';state.signupEmail='';state.signupPass='';state.signupPass2='';
+      await loadDashboardData();
+    }catch(err){
+      state.signupErr=err.message;
+    }
+    state.loading=false;render();
+  });
+
+  // Logout
+  q('btn-logout','click',()=>{
+    clearToken();state.user=null;state.screen='login';
+    state.tab='overview';state.flights=[];state.bookings=[];render();
+  });
+
+  // Tabs
+  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+    state.tab=t.dataset.tab;state.resConfirmed=false;render();
+  }));
+
+  // Reserve
+  q('res-flight','change',()=>{
+    const el=document.getElementById('res-flight');
+    if(el) state.resFlightId=el.value;
+    render();
+  });
+  const rn=document.getElementById('res-name');
+  if(rn) rn.addEventListener('input',()=>{state.resName=rn.value});
+
+  q('btn-confirm-booking','click',async()=>{
+    const name=val('res-name');
+    if(!name){alert('Please enter a passenger name.');return}
+    state.loading=true;render();
+    try{
+      if(state.apiOnline){
+        const bk=await apiReq('POST','/bookings',{flightId:state.resFlightId,passengerName:name});
+        state.bookings.unshift(bk);
+        state.resBookingRef=bk.bookingRef;
+      } else {
+        const sel=state.flights.find(f=>f._id===state.resFlightId)||state.flights[0];
+        const bk={localId:'bk_'+Date.now(),passengerName:name,flight:sel,fare:sel.price,status:'confirmed',bookingRef:'AST-'+Date.now().toString(36).toUpperCase(),dest:dest(sel),date:sel.date,time:sel.time,flightNum:sel.flightNumber};
+        state.bookings.unshift(bk);
+        saveLocalBookings(state.user?.email||'',state.bookings);
+        state.resBookingRef=bk.bookingRef;
+      }
+      state.resConfirmed=true;state.resName='';
+    }catch(err){alert('Booking failed: '+err.message)}
+    state.loading=false;render();
+  });
+
+  // Cancel booking
+  document.querySelectorAll('.btn-cancel').forEach(btn=>{
+    btn.addEventListener('click',async()=>{
+      if(!confirm('Cancel this booking?')) return;
+      const id=btn.dataset.id;
+      try{
+        if(state.apiOnline){
+          await apiReq('DELETE',`/bookings/${id}`);
+          const bk=state.bookings.find(b=>b._id===id);
+          if(bk) bk.status='cancelled';
+        } else {
+          const bk=state.bookings.find(b=>(b._id||b.localId)===id);
+          if(bk){bk.status='cancelled';saveLocalBookings(state.user?.email||'',state.bookings);}
+        }
+        render();
+      }catch(err){alert('Cancel failed: '+err.message)}
+    });
+  });
+
+  // Enter key
+  ['li-email','li-pass'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('btn-login')?.click()});
+  });
+  ['su-name','su-email','su-pass','su-pass2'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('btn-signup')?.click()});
+  });
+}
+
+async function doLogin(email,pass){
+  if(!email||!pass){state.loginErr='Please enter username and password.';render();return}
+  state.loginEmail=email;state.loginPass=pass;state.loading=true;render();
+  try{
+    if(state.apiOnline){
+      const data=await apiReq('POST','/auth/login',{email,password:pass});
+      setToken(data.token);state.user=data.user;
+      // Also persist locally for pill display
+      const users=loadLocalUsers();
+      if(!users.find(u=>u.email===data.user.email)){
+        users.push({name:data.user.name,email:data.user.email,password:pass});
+        saveLocalUsers(users);
+      }
+    } else {
+      const u=loadLocalUsers().find(u=>u.email===email&&u.password===pass);
+      if(!u) throw new Error('Invalid username or password');
+      state.user=u;
+    }
+    state.screen='dashboard';state.loginErr='';state.loginEmail='';state.loginPass='';
+    await loadDashboardData();
+  }catch(err){
+    state.loginErr=err.message||'Invalid username or password';
+  }
+  state.loading=false;render();
+}
+
+init();
+</script>
+</body>
+</html>
